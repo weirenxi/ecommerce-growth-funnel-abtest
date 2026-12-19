@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电商全流程增长与经营决策平台</title>
+  <style>
+    :root {
+      --paper: #F4F7FA;
+      --surface: #FFFFFF;
+      --navy: #26364D;
+      --navy-2: #3B4F6B;
+      --blue: #2563EB;
+      --teal: #0E9F8E;
+      --red: #DC5B57;
+      --amber: #D98A2B;
+      --gold: #D98A2B;
+      --text: #26364D;
+      --muted: #5C6F87;
+      --border: #DDE6F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    /* 侧栏导航 */
+    .sidebar {
+      width: 248px;
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-left: 4px solid #2563EB;
+      border-right: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #EAE5DC; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 9px; background: var(--blue);
+      display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff;
+    }
+    .brand h2 { font-family: "STZhongsong", "Microsoft YaHei", serif; font-size: 16px; letter-spacing: 0.5px; color: var(--navy); font-weight: 700; }
+    .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .nav-label {
+      margin: 22px 0 10px; font-size: 12px; color: var(--blue);
+      font-family: "STZhongsong", "Microsoft YaHei", serif; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: #F3F5FB; color: #334155;
+      border: 1px solid #DCE3F2; border-radius: 8px; padding: 11px 14px;
+      margin-bottom: 9px; cursor: pointer; font-size: 13.5px; transition: all .18s ease;
+    }
+    .nav-btn:hover { background: #E0E7FF; color: var(--navy); }
+    .nav-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; font-weight: 700; }
+    .baseline-card {
+      background: #F4F7FC; border: 1px solid #C7D7F5; border-top: 3px solid var(--blue);
+      border-radius: 10px; padding: 14px; margin-top: 20px; font-size: 12px;
+    }
+    .baseline-card h3 { color: var(--navy); font-size: 13px; margin-bottom: 10px; font-family: "STZhongsong", "Microsoft YaHei", serif; font-weight: 700; }
+    .baseline-row { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--muted); }
+    .baseline-row strong { color: var(--navy); font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+    .main { flex: 1; padding: 26px 32px; overflow-x: hidden; }
+    .page-header { text-align: center; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .accent-bar { display: inline-flex; gap: 4px; margin-bottom: 8px; }
+    .accent-bar span:first-child { width: 34px; height: 4px; background: var(--blue); border-radius: 2px; }
+    .accent-bar span:last-child { width: 18px; height: 4px; background: var(--teal); border-radius: 2px; }
+    .page-header h1 { font-family: "STZhongsong", "Microsoft YaHei", serif; font-size: 24px; font-weight: 700; color: var(--navy); }
+    .page-header p { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; position: relative; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, var(--blue)); }
+    .kpi-title { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-size: 26px; font-weight: 700; color: var(--navy); }
+    .kpi-sub { font-size: 11.5px; color: #64748B; margin-top: 4px; }
+    .panel-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .panel-title { font-family: "STZhongsong", "Microsoft YaHei", serif; font-size: 16.5px; font-weight: 700; text-align: center; margin-bottom: 12px; color: var(--navy); }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .pill {
+      padding: 6px 13px; border-radius: 20px; border: 1px solid var(--border);
+      background: #F4F1EA; color: var(--navy); font-size: 12.5px; cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .bar-row { display: grid; grid-template-columns: 132px 1fr 98px; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12.5px; }
+    .bar-track { height: 18px; background: #ECE9E1; border-radius: 9px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 9px; transition: width .25s ease; }
+    .slider-card { background: #F7F4EC; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 600; }
+    input[type=range] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th { background: #E9EFFB; color: var(--navy); text-align: left; padding: 9px 10px; font-family: "STZhongsong", "Microsoft YaHei", serif; font-weight: 700; border-bottom: 2px solid var(--blue); }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: #F8FAFE; }
+    .gallery-img { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; background: var(--paper); }
+    .footer-note { text-align: center; font-size: 11.5px; color: #7C8A9C; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .kpi-grid, .panel-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <h2>电商增长分析</h2>
+          <p>三年运营数据分析平台</p>
+        </div>
+      </div>
+      <div class="nav-label">页面导航</div>
+      <button class="nav-btn active" onclick="switchTab('tab1', this)">季度增长与多触点归因</button>
+      <button class="nav-btn" onclick="switchTab('tab2', this)">单品漏斗与落地页效果</button>
+      <button class="nav-btn" onclick="switchTab('tab3', this)">年度盈利测算模拟器</button>
+      <button class="nav-btn" onclick="switchTab('tab4', this)">分析图集与总结报告</button>
+    </div>
+    <div class="baseline-card">
+      <h3>核心数据概览</h3>
+      <div class="baseline-row"><span>观测周期</span><strong>2012.03 – 2015.03</strong></div>
+      <div class="baseline-row"><span>总访问次数</span><strong>472,871次</strong></div>
+      <div class="baseline-row"><span>总订单数</span><strong>32,313单</strong></div>
+      <div class="baseline-row"><span>总销售额</span><strong>193.85万美元</strong></div>
+      <div class="baseline-row"><span>年化毛利增量</span><strong>+9.97万美元</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="accent-bar"><span></span><span></span></div>
+      <h1>电商平台流量归因、转化漏斗与增长分析</h1>
+      <p>基于 MySQL 8.4 数据清洗与 Python 统计检验构建，支持多维交互钻取与年度盈利测算</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent: #0284C7;"><div class="kpi-title">2015Q1 下单转化率</div><div class="kpi-val">8.44%</div><div class="kpi-sub">由2012Q1的3.19%提升至2.65倍</div></div>
+      <div class="kpi-card" style="--accent: #0E9F8E;"><div class="kpi-title">2015Q1 单次访问营收</div><div class="kpi-val">5.30美元</div><div class="kpi-sub">较2012Q1的1.60美元提升至3.31倍</div></div>
+      <div class="kpi-card" style="--accent: #D98A2B;"><div class="kpi-title">自有渠道流量占比</div><div class="kpi-val">34.61%</div><div class="kpi-sub">自然搜索、直接访问与品牌词合计</div></div>
+      <div class="kpi-card" style="--accent: #DC5B57;"><div class="kpi-title">末触归因少计前端拉新</div><div class="kpi-val">-5,420单</div><div class="kpi-sub">需结合首触归因评估获客投入产出</div></div>
+    </div>
+
+    <!-- Tab 1 -->
+    <section id="tab1" class="tab-section active">
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-title">分季度访问规模、转化率与自有流量变化</div>
+          <svg id="qChart" viewBox="0 0 640 280" style="width:100%;height:auto;"></svg>
+          <div id="qDetail" style="text-align:center;font-size:12.5px;color:#5C6B7E;margin-top:8px;">点击下方季度查看详细指标</div>
+          <div class="pill-row" id="qPills" style="margin-top:10px;"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">首触与末触归因订单差值对比</div>
+          <div id="attrBars" style="margin-top:14px;"></div>
+          <table>
+            <thead><tr><th>渠道分组</th><th>首触订单(单)</th><th>末触订单(单)</th><th>差值(单)</th></tr></thead>
+            <tbody id="attrTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2 -->
+    <section id="tab2" class="tab-section">
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-title">核心商品详情页后续转化漏斗</div>
+          <div class="pill-row" id="prodPills"></div>
+          <div id="prodFunnelBars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">各版本落地页效率对比（访问量1,000次以上）</div>
+          <div class="pill-row" id="landerMetricPills">
+            <button class="pill active" onclick="renderLanders('cvr_pct', this)">下单转化率(%)</button>
+            <button class="pill" onclick="renderLanders('bounce_rate_pct', this)">跳出率(%)</button>
+            <button class="pill" onclick="renderLanders('rps_usd', this)">单次访问营收(美元)</button>
+          </div>
+          <div id="landerBars"></div>
+          <svg id="landerSvg" viewBox="0 0 600 210" style="width:100%;height:auto;margin-top:12px;"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3 -->
+    <section id="tab3" class="tab-section">
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-title">2014年度盈利敏感性调节器（基线营收1,075,612美元）</div>
+          <div class="pill-row">
+            <button class="pill" onclick="setRoiPreset('cons')">保守情景 (+57,397美元)</button>
+            <button class="pill active" onclick="setRoiPreset('base')">基准情景 (+99,652美元)</button>
+            <button class="pill" onclick="setRoiPreset('opt')">乐观情景 (+142,384美元)</button>
+          </div>
+          <div class="slider-card">
+            <div class="slider-head"><span>商品详情页至加购率提升（2014 年基线 45.10%）</span><span id="v_pdp">+3.5个百分点</span></div>
+            <input type="range" id="s_pdp" aria-label="商品详情页加购率提升百分点" min="0" max="6.0" step="0.5" value="3.5" oninput="calcRoi()" />
+          </div>
+          <div class="slider-card">
+            <div class="slider-head"><span>谷歌搜索移动端与桌面端差距缩小比例（差值5.52个百分点）</span><span id="v_mob">35%</span></div>
+            <input type="range" id="s_mob" aria-label="移动端转化差距缩小比例" min="0" max="60" step="5" value="35" oninput="calcRoi()" />
+          </div>
+          <div class="slider-card">
+            <div class="slider-head"><span>付费社交低效预算调配至搜索比例</span><span id="v_soc">50%</span></div>
+            <input type="range" id="s_soc" aria-label="付费社交预算调拨比例" min="0" max="80" step="5" value="50" oninput="calcRoi()" />
+          </div>
+          <div class="slider-card">
+            <div class="slider-head"><span>生日糖果熊猫品控退款损失压缩比例</span><span id="v_ref">40%</span></div>
+            <input type="range" id="s_ref" aria-label="退款损失压缩比例" min="0" max="70" step="5" value="40" oninput="calcRoi()" />
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">测算年化增量收益(美元)</div>
+          <div style="text-align:center;margin:14px 0 22px;">
+            <div id="roiTotal" style="font-family:Georgia,serif;font-size:38px;font-weight:700;color:#0F8B8D;">+99,652美元</div>
+            <div style="font-size:12.5px;color:#5C6B7E;margin-top:4px;">按2014年综合毛利率63.19%折算年化毛利增量</div>
+          </div>
+          <div id="roiBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4 -->
+    <section id="tab4" class="tab-section">
+      <div class="panel">
+        <div class="panel-title">分析图集与管理层简报</div>
+        <div class="pill-row">
+          <button class="pill active" onclick="showFig('fig01_abtest_bounce_rate.png', this)">图 1 · 首页改版跳出率</button>
+          <button class="pill" onclick="showFig('fig02_abtest_guardrail_srm.png', this)">图 2 · 分流均衡与指标检验</button>
+          <button class="pill" onclick="showFig('fig03_channel_device_cvr.png', this)">图 3 · 渠道与设备端转化</button>
+          <button class="pill" onclick="showFig('fig04_seven_step_funnel.png', this)">图 4 · 全站购买转化漏斗</button>
+          <button class="pill" onclick="showFig('fig05_product_margin_refund.png', this)">图 5 · 单品毛利与退款</button>
+          <button class="pill" onclick="showFig('fig06_cohort_retention_heatmap.png', this)">图 6 · 分月留存热力图</button>
+          <button class="pill" onclick="showFig('fig07_billing_abtest_seasonality.png', this)">图 7 · 结账改版与季节性</button>
+          <button class="pill" onclick="showFig('fig08_business_impact_sizing.png', this)">图 8 · 优化措施收益测算</button>
+          <button class="pill" onclick="showFig('fig09_cross_sell_cannibalization.png', this)">图 9 · 交叉搭售结构分析</button>
+          <button class="pill" onclick="showFig('fig10_quarterly_board_trajectory.png', this)">图 10 · 季度规模与自有流量</button>
+          <button class="pill" onclick="showFig('fig11_multitouch_attribution_repeat.png', this)">图 11 · 多触点归因与回访</button>
+          <button class="pill" onclick="showFig('fig12_product_funnel_lander_evolution.png', this)">图 12 · 落地页与单品漏斗</button>
+          <button class="pill" onclick="showFig('fig13_weekday_hour_staffing_matrix.png', this)">图 13 · 分时转化与排班矩阵</button>
+          <button class="pill" onclick="showFig('fig14_repeat_survival_and_channel_ltv.png', this)">图 14 · 回访周期与渠道累计营收</button>
+          <button class="pill" onclick="showFig('fig15_mobile_logit_and_refund_spike.png', this)">图 15 · 独立因素归因与退款波动</button>
+          <button class="pill" onclick="showFig('fig16_ad_creative_and_q4_seasonality.png', this)">图 16 · 广告素材与第四季度峰值</button>
+          <button class="pill" onclick="showFig('fig17_session_dwell_and_exit_pages.png', this)">图 17 · 停留时长与离站页面</button>
+          <button class="pill" onclick="showFig('fig18_pnl_waterfall_and_refund_lag.png', this)">图 18 · 损益构成与退款周期</button>
+          
+          <a id="pdfLink" class="pill" style="background:#2563EB;color:#fff;text-decoration:none;" href="../assets/executive_summary.pdf" target="_blank" rel="noopener">打开一页简报 PDF</a>
+          <a id="reportLink" class="pill" style="background:#0284C7;color:#fff;text-decoration:none;" href="business_report.md" target="_blank" rel="noopener">阅读正式总结报告</a>
+        </div>
+        <img id="figPreview" class="gallery-img" src="../assets/fig01_abtest_bounce_rate.png" alt="分析图表预览" />
+      </div>
+    </section>
+
+    <div class="footer-note">数据来源：Maven Fuzzy Factory · 2012 年 3 月至 2015 年 3 月</div>
+  </main>
+
+  <script>
+    const DATA = {"quarterly": [{"year_quarter": "2012Q1", "sessions": 1879, "orders": 60, "revenue_usd": 2999.4, "margin_usd": 1830.0, "paid_nonbrand_sessions": 1852, "owned_brand_sessions": 27, "cvr_pct": 3.19, "rps_usd": 1.6, "aov_usd": 49.99, "paid_nonbrand_share_pct": 98.56, "owned_brand_share_pct": 1.44}, {"year_quarter": "2012Q2", "sessions": 11433, "orders": 347, "revenue_usd": 17346.53, "margin_usd": 10583.5, "paid_nonbrand_sessions": 10243, "owned_brand_sessions": 1190, "cvr_pct": 3.04, "rps_usd": 1.52, "aov_usd": 49.99, "paid_nonbrand_share_pct": 89.59, "owned_brand_share_pct": 10.41}, {"year_quarter": "2012Q3", "sessions": 16892, "orders": 684, "revenue_usd": 34193.16, "margin_usd": 20862.0, "paid_nonbrand_sessions": 14569, "owned_brand_sessions": 2323, "cvr_pct": 4.05, "rps_usd": 2.02, "aov_usd": 49.99, "paid_nonbrand_share_pct": 86.25, "owned_brand_share_pct": 13.75}, {"year_quarter": "2012Q4", "sessions": 32266, "orders": 1495, "revenue_usd": 74735.05, "margin_usd": 45597.5, "paid_nonbrand_sessions": 27209, "owned_brand_sessions": 5057, "cvr_pct": 4.63, "rps_usd": 2.32, "aov_usd": 49.99, "paid_nonbrand_share_pct": 84.33, "owned_brand_share_pct": 15.67}, {"year_quarter": "2013Q1", "sessions": 19833, "orders": 1273, "revenue_usd": 66377.27, "margin_usd": 40744.5, "paid_nonbrand_sessions": 15154, "owned_brand_sessions": 4679, "cvr_pct": 6.42, "rps_usd": 3.35, "aov_usd": 52.14, "paid_nonbrand_share_pct": 76.41, "owned_brand_share_pct": 23.59}, {"year_quarter": "2013Q2", "sessions": 24745, "orders": 1718, "revenue_usd": 88542.82, "margin_usd": 54261.0, "paid_nonbrand_sessions": 19684, "owned_brand_sessions": 5061, "cvr_pct": 6.94, "rps_usd": 3.58, "aov_usd": 51.54, "paid_nonbrand_share_pct": 79.55, "owned_brand_share_pct": 20.45}, {"year_quarter": "2013Q3", "sessions": 27663, "orders": 1840, "revenue_usd": 95191.54, "margin_usd": 58340.0, "paid_nonbrand_sessions": 21221, "owned_brand_sessions": 6442, "cvr_pct": 6.65, "rps_usd": 3.44, "aov_usd": 51.73, "paid_nonbrand_share_pct": 76.71, "owned_brand_share_pct": 23.29}, {"year_quarter": "2013Q4", "sessions": 40540, "orders": 2616, "revenue_usd": 143136.24, "margin_usd": 88251.0, "paid_nonbrand_sessions": 31183, "owned_brand_sessions": 9357, "cvr_pct": 6.45, "rps_usd": 3.53, "aov_usd": 54.72, "paid_nonbrand_share_pct": 76.92, "owned_brand_share_pct": 23.08}, {"year_quarter": "2014Q1", "sessions": 46779, "orders": 3069, "revenue_usd": 190771.14, "margin_usd": 120197.0, "paid_nonbrand_sessions": 34027, "owned_brand_sessions": 12752, "cvr_pct": 6.56, "rps_usd": 4.08, "aov_usd": 62.16, "paid_nonbrand_share_pct": 72.74, "owned_brand_share_pct": 27.26}, {"year_quarter": "2014Q2", "sessions": 53129, "orders": 3848, "revenue_usd": 247711.95, "margin_usd": 156481.5, "paid_nonbrand_sessions": 37586, "owned_brand_sessions": 15543, "cvr_pct": 7.24, "rps_usd": 4.66, "aov_usd": 64.37, "paid_nonbrand_share_pct": 70.74, "owned_brand_share_pct": 29.26}, {"year_quarter": "2014Q3", "sessions": 57141, "orders": 4035, "revenue_usd": 260237.12, "margin_usd": 164455.0, "paid_nonbrand_sessions": 39626, "owned_brand_sessions": 17515, "cvr_pct": 7.06, "rps_usd": 4.55, "aov_usd": 64.49, "paid_nonbrand_share_pct": 69.35, "owned_brand_share_pct": 30.65}, {"year_quarter": "2014Q4", "sessions": 76373, "orders": 5908, "revenue_usd": 376891.98, "margin_usd": 238589.0, "paid_nonbrand_sessions": 53967, "owned_brand_sessions": 22406, "cvr_pct": 7.74, "rps_usd": 4.93, "aov_usd": 63.79, "paid_nonbrand_share_pct": 70.66, "owned_brand_share_pct": 29.34}, {"year_quarter": "2015Q1", "sessions": 64198, "orders": 5420, "revenue_usd": 340375.55, "margin_usd": 215947.5, "paid_nonbrand_sessions": 41979, "owned_brand_sessions": 22219, "cvr_pct": 8.44, "rps_usd": 5.3, "aov_usd": 62.8, "paid_nonbrand_share_pct": 65.39, "owned_brand_share_pct": 34.61}], "attribution": [{"channel_group": "gsearch_nonbrand", "first_touch_orders": 23194, "first_touch_rev_usd": 1388341.57, "last_touch_orders": 18822, "last_touch_rev_usd": 1124414.21, "channel_group_cn": "GSearch 非品牌", "order_diff_lt_minus_ft": -4372, "rev_diff_lt_minus_ft": -263927.36, "pct_shift": -18.85}, {"channel_group": "bsearch_nonbrand", "first_touch_orders": 4677, "first_touch_rev_usd": 277536.76, "last_touch_orders": 3818, "last_touch_rev_usd": 225563.48, "channel_group_cn": "BSearch 非品牌", "order_diff_lt_minus_ft": -859, "rev_diff_lt_minus_ft": -51973.28, "pct_shift": -18.37}, {"channel_group": "paid_social", "first_touch_orders": 532, "first_touch_rev_usd": 34148.79, "last_touch_orders": 343, "last_touch_rev_usd": 22259.33, "channel_group_cn": "付费社媒", "order_diff_lt_minus_ft": -189, "rev_diff_lt_minus_ft": -11889.46, "pct_shift": -35.53}, {"channel_group": "direct_type_in", "first_touch_orders": 1216, "first_touch_rev_usd": 74960.43, "last_touch_orders": 2856, "last_touch_rev_usd": 174623.84, "channel_group_cn": "直接访问", "order_diff_lt_minus_ft": 1640, "rev_diff_lt_minus_ft": 99663.41, "pct_shift": 134.87}, {"channel_group": "organic_search", "first_touch_orders": 1399, "first_touch_rev_usd": 84936.42, "last_touch_orders": 3262, "last_touch_rev_usd": 196809.19, "channel_group_cn": "自然搜索", "order_diff_lt_minus_ft": 1863, "rev_diff_lt_minus_ft": 111872.77, "pct_shift": 133.17}, {"channel_group": "paid_brand_search", "first_touch_orders": 1295, "first_touch_rev_usd": 78585.78, "last_touch_orders": 3212, "last_touch_rev_usd": 194839.7, "channel_group_cn": "付费品牌词搜索", "order_diff_lt_minus_ft": 1917, "rev_diff_lt_minus_ft": 116253.92, "pct_shift": 148.03}], "landers": [{"gen_order": 1, "landing_page": "/home", "first_seen": "2012-03-19", "last_seen": "2015-03-19", "sessions": 137576, "orders": 9711, "bounce_rate_pct": 41.68, "cvr_pct": 7.06, "rps_usd": 4.25}, {"gen_order": 2, "landing_page": "/lander-1", "first_seen": "2012-06-19", "last_seen": "2013-03-10", "sessions": 47574, "orders": 2157, "bounce_rate_pct": 53.24, "cvr_pct": 4.53, "rps_usd": 2.29}, {"gen_order": 3, "landing_page": "/lander-2", "first_seen": "2013-01-14", "last_seen": "2014-12-27", "sessions": 131170, "orders": 10128, "bounce_rate_pct": 45.17, "cvr_pct": 7.72, "rps_usd": 4.53}, {"gen_order": 4, "landing_page": "/lander-3", "first_seen": "2013-07-09", "last_seen": "2015-03-19", "sessions": 79000, "orders": 2679, "bounce_rate_pct": 50.29, "cvr_pct": 3.39, "rps_usd": 2.1}, {"gen_order": 5, "landing_page": "/lander-4", "first_seen": "2014-02-02", "last_seen": "2014-04-19", "sessions": 9385, "orders": 708, "bounce_rate_pct": 51.69, "cvr_pct": 7.54, "rps_usd": 4.84}, {"gen_order": 6, "landing_page": "/lander-5", "first_seen": "2014-08-02", "last_seen": "2015-03-19", "sessions": 68166, "orders": 6930, "bounce_rate_pct": 36.87, "cvr_pct": 10.17, "rps_usd": 6.43}], "product_funnels": [{"pdp_url": "/the-original-mr-fuzzy", "product_short": "经典泰迪熊", "pdp_sessions": 162525, "cart_sessions": 69957, "orders": 23861, "pdp_to_cart_pct": 43.04, "cart_to_ship_pct": 68.04, "ship_to_bill_pct": 81.06, "bill_to_order_pct": 61.84, "pdp_to_order_pct": 14.68}, {"pdp_url": "/the-forever-love-bear", "product_short": "挚爱小熊", "pdp_sessions": 26033, "cart_sessions": 14485, "orders": 4803, "pdp_to_cart_pct": 55.64, "cart_to_ship_pct": 67.19, "ship_to_bill_pct": 79.51, "bill_to_order_pct": 62.07, "pdp_to_order_pct": 18.45}, {"pdp_url": "/the-birthday-sugar-panda", "product_short": "生日糖果熊猫", "pdp_sessions": 19046, "cart_sessions": 8811, "orders": 3068, "pdp_to_cart_pct": 46.26, "cart_to_ship_pct": 68.13, "ship_to_bill_pct": 80.23, "bill_to_order_pct": 63.7, "pdp_to_order_pct": 16.11}, {"pdp_url": "/the-hudson-river-mini-bear", "product_short": "哈德逊迷你小熊", "pdp_sessions": 2610, "cart_sessions": 1700, "orders": 581, "pdp_to_cart_pct": 65.13, "cart_to_ship_pct": 67.53, "ship_to_bill_pct": 79.97, "bill_to_order_pct": 63.29, "pdp_to_order_pct": 22.26}], "impact": [{"priority": "P0", "lever_name": "PDP 至购物车漏斗优化", "baseline_metric": "PDP 108,182 会话 | PDP→Cart 45.10%", "assumption_base": "加购率提升 +2.0 / +3.5 / +5.0个百分点", "conservative_net_margin_usd": 30140.0, "base_net_margin_usd": 52746.0, "optimistic_net_margin_usd": 75351.0}, {"priority": "P0", "lever_name": "Gsearch Nonbrand 移动端转化追赶", "baseline_metric": "移动端 43,744 会话 | 转化率 3.61% 对比桌面端 9.13%", "assumption_base": "缩小桌面与移动端 5.52个百分点差距的 20%/35%/50%", "conservative_net_margin_usd": 19635.0, "base_net_margin_usd": 34361.0, "optimistic_net_margin_usd": 49087.0}, {"priority": "P1", "lever_name": "Paid Social 预算重配至 Search", "baseline_metric": "社媒 10,685 会话 | 单次访问营收 2.08美元 对比搜索 4.67美元", "assumption_base": "迁移 30%/50%/70% Social 预算至 Search", "conservative_net_margin_usd": 5231.0, "base_net_margin_usd": 8719.0, "optimistic_net_margin_usd": 12206.0}, {"priority": "P1", "lever_name": "生日糖果熊猫品控与退款率治理", "baseline_metric": "退款率 5.58% | 2014 退款 9,566美元", "assumption_base": "压缩品控退款损失 25% / 40% / 60%", "conservative_net_margin_usd": 2391.0, "base_net_margin_usd": 3826.0, "optimistic_net_margin_usd": 5740.0}], "ltv": [{"section_type": "1_复购间隔累计曲线", "group_order": 1, "group_label": "7天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 6.01, "metric_secondary": 6.77, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "1_复购间隔累计曲线", "group_order": 2, "group_label": "14天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 17.83, "metric_secondary": 20.47, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "1_复购间隔累计曲线", "group_order": 3, "group_label": "30天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 44.18, "metric_secondary": 48.56, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "1_复购间隔累计曲线", "group_order": 4, "group_label": "45天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 67.79, "metric_secondary": 67.01, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "1_复购间隔累计曲线", "group_order": 5, "group_label": "60天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 90.45, "metric_secondary": 84.43, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "1_复购间隔累计曲线", "group_order": 6, "group_label": "90天内累计回访/复购(%)", "sample_cnt": 51270, "metric_primary": 100.0, "metric_secondary": 97.63, "extra_note": "回访中位=33.7天 | 复购中位=31.3天"}, {"section_type": "2_渠道全周期净营收", "group_order": 1, "group_label": "付费品牌词搜索", "sample_cnt": 15019, "metric_primary": 4.99, "metric_secondary": 61.08, "extra_note": "付费转化买家 1,272 位"}, {"section_type": "2_渠道全周期净营收", "group_order": 2, "group_label": "自然搜索", "sample_cnt": 16299, "metric_primary": 4.98, "metric_secondary": 61.76, "extra_note": "付费转化买家 1,371 位"}, {"section_type": "2_渠道全周期净营收", "group_order": 3, "group_label": "直接访问", "sample_cnt": 14700, "metric_primary": 4.89, "metric_secondary": 62.38, "extra_note": "付费转化买家 1,193 位"}, {"section_type": "2_渠道全周期净营收", "group_order": 4, "group_label": "BSearch 非品牌", "sample_cnt": 54909, "metric_primary": 4.83, "metric_secondary": 60.01, "extra_note": "付费转化买家 4,593 位"}, {"section_type": "2_渠道全周期净营收", "group_order": 5, "group_label": "GSearch 非品牌", "sample_cnt": 282706, "metric_primary": 4.69, "metric_secondary": 60.49, "extra_note": "付费转化买家 22,741 位"}, {"section_type": "2_渠道全周期净营收", "group_order": 6, "group_label": "付费社媒", "sample_cnt": 10685, "metric_primary": 3.08, "metric_secondary": 63.91, "extra_note": "付费转化买家 526 位"}], "mobile_refund": [{"section_type": "1_多因素回归独立归因", "item_order": 1, "factor_label": "移动端访问(对比桌面端)", "sample_cnt": 145844, "metric_val": 0.3376, "ci_or_ref_val": -66.24, "highlight_flag": "95%CI [0.327, 0.349]"}, {"section_type": "1_多因素回归独立归因", "item_order": 2, "factor_label": "历史回访客(对比首访新客)", "sample_cnt": 78553, "metric_val": 1.1444, "ci_or_ref_val": 14.44, "highlight_flag": "95%CI [1.096, 1.195]"}, {"section_type": "1_多因素回归独立归因", "item_order": 3, "factor_label": "付费品牌词搜索", "sample_cnt": 41243, "metric_val": 1.0751, "ci_or_ref_val": 7.51, "highlight_flag": "95%CI [1.025, 1.128]"}, {"section_type": "1_多因素回归独立归因", "item_order": 4, "factor_label": "BSearch 非品牌搜索", "sample_cnt": 54909, "metric_val": 0.91, "ci_or_ref_val": -9.0, "highlight_flag": "95%CI [0.878, 0.943]"}, {"section_type": "1_多因素回归独立归因", "item_order": 5, "factor_label": "免费自然搜索", "sample_cnt": 43411, "metric_val": 1.0336, "ci_or_ref_val": 3.36, "highlight_flag": "95%CI [0.986, 1.084]"}, {"section_type": "1_多因素回归独立归因", "item_order": 6, "factor_label": "回访用户直接访问", "sample_cnt": 39917, "metric_val": 1.0416, "ci_or_ref_val": 4.16, "highlight_flag": "95%CI [0.991, 1.095]"}, {"section_type": "1_多因素回归独立归因", "item_order": 7, "factor_label": "付费社媒(对比GSearch非品牌)", "sample_cnt": 10685, "metric_val": 0.4984, "ci_or_ref_val": -50.16, "highlight_flag": "95%CI [0.452, 0.550]"}, {"section_type": "1_多因素回归独立归因", "item_order": 8, "factor_label": "2014-2015 成熟期(对比早期)", "sample_cnt": 297620, "metric_val": 1.393, "ci_or_ref_val": 39.3, "highlight_flag": "95%CI [1.359, 1.428]"}, {"section_type": "2_主力款月度退款走势", "item_order": 1, "factor_label": "2012-03", "sample_cnt": 60, "metric_val": 1.67, "ci_or_ref_val": 1.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 2, "factor_label": "2012-04", "sample_cnt": 99, "metric_val": 5.05, "ci_or_ref_val": 5.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 3, "factor_label": "2012-05", "sample_cnt": 108, "metric_val": 3.7, "ci_or_ref_val": 4.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 4, "factor_label": "2012-06", "sample_cnt": 140, "metric_val": 5.71, "ci_or_ref_val": 8.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 5, "factor_label": "2012-07", "sample_cnt": 169, "metric_val": 8.28, "ci_or_ref_val": 14.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 6, "factor_label": "2012-08", "sample_cnt": 228, "metric_val": 7.46, "ci_or_ref_val": 17.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 7, "factor_label": "2012-09", "sample_cnt": 287, "metric_val": 9.06, "ci_or_ref_val": 26.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 8, "factor_label": "2012-10", "sample_cnt": 371, "metric_val": 7.28, "ci_or_ref_val": 27.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 9, "factor_label": "2012-11", "sample_cnt": 618, "metric_val": 7.44, "ci_or_ref_val": 46.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 10, "factor_label": "2012-12", "sample_cnt": 506, "metric_val": 5.93, "ci_or_ref_val": 30.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 11, "factor_label": "2013-01", "sample_cnt": 343, "metric_val": 4.96, "ci_or_ref_val": 17.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 12, "factor_label": "2013-02", "sample_cnt": 336, "metric_val": 7.14, "ci_or_ref_val": 24.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 13, "factor_label": "2013-03", "sample_cnt": 320, "metric_val": 5.62, "ci_or_ref_val": 18.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 14, "factor_label": "2013-04", "sample_cnt": 459, "metric_val": 4.14, "ci_or_ref_val": 19.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 15, "factor_label": "2013-05", "sample_cnt": 489, "metric_val": 6.34, "ci_or_ref_val": 31.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 16, "factor_label": "2013-06", "sample_cnt": 503, "metric_val": 7.75, "ci_or_ref_val": 39.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 17, "factor_label": "2013-07", "sample_cnt": 509, "metric_val": 7.27, "ci_or_ref_val": 37.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 18, "factor_label": "2013-08", "sample_cnt": 510, "metric_val": 5.49, "ci_or_ref_val": 28.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 19, "factor_label": "2013-09", "sample_cnt": 537, "metric_val": 4.28, "ci_or_ref_val": 23.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 20, "factor_label": "2013-10", "sample_cnt": 603, "metric_val": 2.82, "ci_or_ref_val": 17.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 21, "factor_label": "2013-11", "sample_cnt": 724, "metric_val": 3.45, "ci_or_ref_val": 25.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 22, "factor_label": "2013-12", "sample_cnt": 818, "metric_val": 2.32, "ci_or_ref_val": 19.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 23, "factor_label": "2014-01", "sample_cnt": 728, "metric_val": 4.26, "ci_or_ref_val": 31.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 24, "factor_label": "2014-02", "sample_cnt": 584, "metric_val": 3.94, "ci_or_ref_val": 23.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 25, "factor_label": "2014-03", "sample_cnt": 785, "metric_val": 3.06, "ci_or_ref_val": 24.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 26, "factor_label": "2014-04", "sample_cnt": 917, "metric_val": 3.49, "ci_or_ref_val": 32.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 27, "factor_label": "2014-05", "sample_cnt": 1030, "metric_val": 2.91, "ci_or_ref_val": 30.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 28, "factor_label": "2014-06", "sample_cnt": 893, "metric_val": 5.71, "ci_or_ref_val": 51.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 29, "factor_label": "2014-07", "sample_cnt": 961, "metric_val": 4.37, "ci_or_ref_val": 42.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 30, "factor_label": "2014-08", "sample_cnt": 958, "metric_val": 13.78, "ci_or_ref_val": 132.0, "highlight_flag": "供应商质量冲击"}, {"section_type": "2_主力款月度退款走势", "item_order": 31, "factor_label": "2014-09", "sample_cnt": 1056, "metric_val": 13.26, "ci_or_ref_val": 140.0, "highlight_flag": "供应商质量冲击"}, {"section_type": "2_主力款月度退款走势", "item_order": 32, "factor_label": "2014-10", "sample_cnt": 1173, "metric_val": 2.47, "ci_or_ref_val": 29.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 33, "factor_label": "2014-11", "sample_cnt": 1451, "metric_val": 3.45, "ci_or_ref_val": 50.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 34, "factor_label": "2014-12", "sample_cnt": 1584, "metric_val": 3.72, "ci_or_ref_val": 59.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 35, "factor_label": "2015-01", "sample_cnt": 1392, "metric_val": 3.74, "ci_or_ref_val": 52.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 36, "factor_label": "2015-02", "sample_cnt": 1113, "metric_val": 3.5, "ci_or_ref_val": 39.0, "highlight_flag": "常规区间"}, {"section_type": "2_主力款月度退款走势", "item_order": 37, "factor_label": "2015-03", "sample_cnt": 864, "metric_val": 3.24, "ci_or_ref_val": 28.0, "highlight_flag": "常规区间"}], "creatives_seasonality": [{"section_type": "1_广告创意素材效率", "item_order": 1, "segment_label": "b_ad_2", "sessions": 7914, "orders": 701, "cvr_pct": 8.858, "rps_usd": 5.447, "revenue_usd": 43109.02, "note_text": "素材对照"}, {"section_type": "1_广告创意素材效率", "item_order": 2, "segment_label": "g_ad_2", "sessions": 33329, "orders": 2511, "cvr_pct": 7.534, "rps_usd": 4.553, "revenue_usd": 151730.68, "note_text": "素材对照"}, {"section_type": "1_广告创意素材效率", "item_order": 3, "segment_label": "direct/organic", "sessions": 83328, "orders": 6118, "cvr_pct": 7.342, "rps_usd": 4.457, "revenue_usd": 371433.03, "note_text": "素材对照"}, {"section_type": "1_广告创意素材效率", "item_order": 4, "segment_label": "b_ad_1", "sessions": 54909, "orders": 3818, "cvr_pct": 6.953, "rps_usd": 4.108, "revenue_usd": 225563.48, "note_text": "素材对照"}, {"section_type": "1_广告创意素材效率", "item_order": 5, "segment_label": "g_ad_1", "sessions": 282706, "orders": 18822, "cvr_pct": 6.658, "rps_usd": 3.977, "revenue_usd": 1124414.21, "note_text": "素材对照"}, {"section_type": "1_广告创意素材效率", "item_order": 6, "segment_label": "social_ad_2", "sessions": 5590, "orders": 288, "cvr_pct": 5.152, "rps_usd": 3.312, "revenue_usd": 18516.1, "note_text": "社媒创意对比"}, {"section_type": "1_广告创意素材效率", "item_order": 7, "segment_label": "social_ad_1", "sessions": 5095, "orders": 55, "cvr_pct": 1.079, "rps_usd": 0.735, "revenue_usd": 3743.23, "note_text": "社媒创意对比"}, {"section_type": "2_完整年度季节性波峰", "item_order": 1, "segment_label": "01月", "sessions": 21226, "orders": 1374, "cvr_pct": 6.473, "rps_usd": 3.611, "revenue_usd": 76644.97, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 2, "segment_label": "02月", "sessions": 23453, "orders": 1518, "cvr_pct": 6.473, "rps_usd": 3.944, "revenue_usd": 92497.54, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 3, "segment_label": "03月", "sessions": 21933, "orders": 1450, "cvr_pct": 6.611, "rps_usd": 4.012, "revenue_usd": 88005.9, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 4, "segment_label": "04月", "sessions": 25324, "orders": 1794, "cvr_pct": 7.084, "rps_usd": 4.237, "revenue_usd": 107309.9, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 5, "segment_label": "05月", "sessions": 26510, "orders": 1939, "cvr_pct": 7.314, "rps_usd": 4.462, "revenue_usd": 118299.56, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 6, "segment_label": "06月", "sessions": 26040, "orders": 1833, "cvr_pct": 7.039, "rps_usd": 4.249, "revenue_usd": 110645.31, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 7, "segment_label": "07月", "sessions": 27941, "orders": 1890, "cvr_pct": 6.764, "rps_usd": 4.096, "revenue_usd": 114442.51, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 8, "segment_label": "08月", "sessions": 27770, "orders": 1932, "cvr_pct": 6.957, "rps_usd": 4.178, "revenue_usd": 116030.01, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 9, "segment_label": "09月", "sessions": 29093, "orders": 2053, "cvr_pct": 7.057, "rps_usd": 4.295, "revenue_usd": 124956.14, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 10, "segment_label": "10月", "sessions": 32299, "orders": 2317, "cvr_pct": 7.174, "rps_usd": 4.401, "revenue_usd": 142148.6, "note_text": "常规月份"}, {"section_type": "2_完整年度季节性波峰", "item_order": 11, "segment_label": "11月", "sessions": 39157, "orders": 2846, "cvr_pct": 7.268, "rps_usd": 4.464, "revenue_usd": 174794.0, "note_text": "Q4黑五圣诞旺季"}, {"section_type": "2_完整年度季节性波峰", "item_order": 12, "segment_label": "12月", "sessions": 45457, "orders": 3361, "cvr_pct": 7.394, "rps_usd": 4.468, "revenue_usd": 203085.62, "note_text": "Q4黑五圣诞旺季"}], "dwell_exit": [{"section_type": "1_下单与未下单深度对比", "item_order": 1, "segment_label": "已下单会话", "sessions": 32313, "share_pct": 6.83, "avg_pv": 7.0, "med_dwell_min": 14.95, "avg_dwell_min": 14.95}, {"section_type": "1_下单与未下单深度对比", "item_order": 2, "segment_label": "未下单会话", "sessions": 440558, "share_pct": 93.17, "avg_pv": 2.18, "med_dwell_min": 1.17, "avg_dwell_min": 3.15}, {"section_type": "2_未下单末跳页面分布", "item_order": 1, "segment_label": "/the-original-mr-fuzzy", "sessions": 92568, "share_pct": 21.01, "avg_pv": 3.0, "med_dwell_min": 5.55, "avg_dwell_min": 5.54}, {"section_type": "2_未下单末跳页面分布", "item_order": 2, "segment_label": "/lander-2", "sessions": 59249, "share_pct": 13.45, "avg_pv": 1.0, "med_dwell_min": 0.0, "avg_dwell_min": 0.0}, {"section_type": "2_未下单末跳页面分布", "item_order": 3, "segment_label": "/home", "sessions": 57346, "share_pct": 13.02, "avg_pv": 1.0, "med_dwell_min": 0.0, "avg_dwell_min": 0.0}, {"section_type": "2_未下单末跳页面分布", "item_order": 4, "segment_label": "/products", "sessions": 51017, "share_pct": 11.58, "avg_pv": 2.0, "med_dwell_min": 3.08, "avg_dwell_min": 3.08}, {"section_type": "2_未下单末跳页面分布", "item_order": 5, "segment_label": "/lander-3", "sessions": 39733, "share_pct": 9.02, "avg_pv": 1.0, "med_dwell_min": 0.0, "avg_dwell_min": 0.0}, {"section_type": "2_未下单末跳页面分布", "item_order": 6, "segment_label": "/cart", "sessions": 30469, "share_pct": 6.92, "avg_pv": 4.0, "med_dwell_min": 7.78, "avg_dwell_min": 7.79}, {"section_type": "2_未下单末跳页面分布", "item_order": 7, "segment_label": "/lander-1", "sessions": 25330, "share_pct": 5.75, "avg_pv": 1.0, "med_dwell_min": 0.0, "avg_dwell_min": 0.0}, {"section_type": "2_未下单末跳页面分布", "item_order": 8, "segment_label": "/lander-5", "sessions": 25131, "share_pct": 5.7, "avg_pv": 1.0, "med_dwell_min": 0.0, "avg_dwell_min": 0.0}], "pnl_lag": [{"section_type": "1_三年损益净毛利瀑布", "item_order": 1, "item_label": "三年商品总营收", "sample_cnt": 40025, "amount_usd": 1938509.75, "share_pct": 100.0, "metric_extra": 1.939, "note_text": "全周期销售总额"}, {"section_type": "1_三年损益净毛利瀑布", "item_order": 2, "item_label": "商品采购成本", "sample_cnt": 40025, "amount_usd": -722370.25, "share_pct": -37.26, "metric_extra": 0.722, "note_text": "BOM与供应成本"}, {"section_type": "1_三年损益净毛利瀑布", "item_order": 3, "item_label": "账面毛利额", "sample_cnt": 40025, "amount_usd": 1216139.5, "share_pct": 62.74, "metric_extra": 1.216, "note_text": "未扣退款前毛利"}, {"section_type": "1_三年损益净毛利瀑布", "item_order": 4, "item_label": "退款金额扣减", "sample_cnt": 1731, "amount_usd": -85338.69, "share_pct": -4.4, "metric_extra": 85.34, "note_text": "售后退货现金流出"}, {"section_type": "1_三年损益净毛利瀑布", "item_order": 5, "item_label": "真实净毛利额", "sample_cnt": 40025, "amount_usd": 1130800.81, "share_pct": 58.33, "metric_extra": 1.131, "note_text": "最终留存净贡献"}, {"section_type": "2_退款受理周期分布", "item_order": 1, "item_label": "0-3天快速退款", "sample_cnt": 131, "amount_usd": 6450.69, "share_pct": 7.57, "metric_extra": 9.25, "note_text": "中位退款耗时9.25天"}, {"section_type": "2_退款受理周期分布", "item_order": 2, "item_label": "4-7天周内退款", "sample_cnt": 483, "amount_usd": 23705.17, "share_pct": 27.9, "metric_extra": 9.25, "note_text": "中位退款耗时9.25天"}, {"section_type": "2_退款受理周期分布", "item_order": 3, "item_label": "8-14天常规退款", "sample_cnt": 881, "amount_usd": 43435.19, "share_pct": 50.9, "metric_extra": 9.25, "note_text": "中位退款耗时9.25天"}, {"section_type": "2_退款受理周期分布", "item_order": 4, "item_label": "15天以上延迟退款", "sample_cnt": 236, "amount_usd": 11747.64, "share_pct": 13.63, "metric_extra": 9.25, "note_text": "中位退款耗时9.25天"}, {"section_type": "3_首单退款售后复购比较", "item_order": 1, "item_label": "首单退款买家复购率(%)", "sample_cnt": 1691, "amount_usd": 0.0, "share_pct": 2.13, "metric_extra": 9.25, "note_text": "退款赔付挽回后仍保留存"}, {"section_type": "3_首单退款售后复购比较", "item_order": 2, "item_label": "首单正常买家复购率(%)", "sample_cnt": 30005, "amount_usd": 0.0, "share_pct": 1.85, "metric_extra": 9.25, "note_text": "常规下单群复购基准"}]};
+    // 本地文件与本地 HTTP 预览均读取同一版本的相对资源。
+    const IS_LOCAL_FILE = window.location.protocol === 'file:';
+    const IS_GH_PAGES = !IS_LOCAL_FILE && window.location.hostname.endsWith('.github.io');
+    const pagesOwner = window.location.hostname.split('.')[0];
+    const pagesProject = window.location.pathname.split('/')[1];
+    const pagesRepo = IS_GH_PAGES && /^[a-zA-Z0-9_.-]+$/.test(pagesProject) && !pagesProject.endsWith('.html')
+      ? pagesOwner + '/' + pagesProject : '';
+    const ASSET_BASE = !IS_GH_PAGES ? '../assets/' : 'https://raw.githubusercontent.com/weirenxi/ecommerce-growth-funnel-abtest/main/assets/'.replace('weirenxi/ecommerce-growth-funnel-abtest', pagesRepo || 'weirenxi/ecommerce-growth-funnel-abtest');
+    const PDF_HREF = !IS_GH_PAGES ? '../assets/executive_summary.pdf' : 'https://github.com/weirenxi/ecommerce-growth-funnel-abtest/blob/main/assets/executive_summary.pdf'.replace('weirenxi/ecommerce-growth-funnel-abtest', pagesRepo || 'weirenxi/ecommerce-growth-funnel-abtest');
+    const REPORT_HREF = !IS_GH_PAGES ? 'business_report.md' : 'https://github.com/weirenxi/ecommerce-growth-funnel-abtest/blob/main/docs/business_report.md'.replace('weirenxi/ecommerce-growth-funnel-abtest', pagesRepo || 'weirenxi/ecommerce-growth-funnel-abtest');
+
+    function setFigImage(fname) {
+      const img = document.getElementById('figPreview');
+      img.onerror = function() {
+        img.onerror = null;
+        img.src = `../assets/${fname}`;
+      };
+      img.src = ASSET_BASE + fname;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // 1. 季度图与点击钻取
+    function renderQuarterly() {
+      const qs = DATA.quarterly;
+      const svg = document.getElementById('qChart');
+      const pills = document.getElementById('qPills');
+      const w = 640, h = 250, padL = 42, padR = 24, padT = 20, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      let html = '';
+      const pts = [];
+      qs.forEach((d, idx) => {
+        const x = padL + (idx + 0.5) * (plotW / qs.length);
+        const bh = (d.rps_usd / 6.2) * plotH;
+        const yBar = h - padB - bh;
+        const yLine = h - padB - (d.cvr_pct / 10.0) * plotH;
+        pts.push(`${x.toFixed(1)},${yLine.toFixed(1)}`);
+        html += `<rect x="${(x - 13).toFixed(1)}" y="${yBar.toFixed(1)}" width="26" height="${bh.toFixed(1)}" rx="4" fill="#B9CBD9" />`;
+        html += `<text x="${x.toFixed(1)}" y="${h - 12}" text-anchor="middle" font-size="10" fill="#5C6B7E">${d.year_quarter.replace('20', "'")}</text>`;
+      });
+      html += `<polyline fill="none" stroke="#0F8B8D" stroke-width="2.8" points="${pts.join(' ')}" />`;
+      pts.forEach((p, idx) => {
+        const [cx, cy] = p.split(',');
+        html += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#0F8B8D" stroke="#fff" stroke-width="1.5" style="cursor:pointer" onclick="selectQuarter(${idx})" />`;
+      });
+      svg.innerHTML = html;
+      qs.forEach((d, idx) => {
+        const b = document.createElement('button');
+        b.className = 'pill' + (idx === qs.length - 1 ? ' active' : '');
+        b.textContent = d.year_quarter;
+        b.onclick = () => selectQuarter(idx, b);
+        pills.appendChild(b);
+      });
+      selectQuarter(qs.length - 1);
+    }
+
+    function selectQuarter(idx, btn) {
+      if (btn) {
+        document.querySelectorAll('#qPills .pill').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const d = DATA.quarterly[idx];
+      document.getElementById('qDetail').innerHTML =
+        `<strong>${d.year_quarter}</strong> ｜ 访问${d.sessions.toLocaleString()}次 · 订单${d.orders.toLocaleString()}单 · 转化率 <strong>${d.cvr_pct}%</strong> · 单次访问营收 <strong>${d.rps_usd.toFixed(2)}美元</strong> · 自有渠道占比 <strong>${d.owned_brand_share_pct}%</strong>`;
+    }
+
+    // 2. 归因偏差
+    function renderAttribution() {
+      const container = document.getElementById('attrBars');
+      const tbody = document.getElementById('attrTbl');
+      const sorted = [...DATA.attribution].sort((a, b) => a.order_diff_lt_minus_ft - b.order_diff_lt_minus_ft);
+      sorted.forEach(r => {
+        const diff = r.order_diff_lt_minus_ft;
+        const pct = Math.min(100, Math.abs(diff) / 4500 * 100);
+        const col = diff < 0 ? '#C84B31' : '#0F8B8D';
+        const sign = diff > 0 ? '+' : '';
+        container.innerHTML += `
+          <div class="bar-row">
+            <span>${r.channel_group_cn}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col};"></div></div>
+            <strong style="color:${col};text-align:right;">${sign}${diff.toLocaleString()}单</strong>
+          </div>`;
+        tbody.innerHTML += `<tr><td>${r.channel_group_cn}</td><td>${r.first_touch_orders.toLocaleString()}</td><td>${r.last_touch_orders.toLocaleString()}</td><td style="color:${col};font-weight:700;">${sign}${diff.toLocaleString()}</td></tr>`;
+      });
+    }
+
+    // 3. 单品商详漏斗与六代落地页
+    function renderProductSelector() {
+      const wrap = document.getElementById('prodPills');
+      DATA.product_funnels.forEach((p, idx) => {
+        const b = document.createElement('button');
+        b.className = 'pill' + (idx === 0 ? ' active' : '');
+        b.textContent = p.product_short;
+        b.onclick = () => {
+          document.querySelectorAll('#prodPills .pill').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          showProductFunnel(idx);
+        };
+        wrap.appendChild(b);
+      });
+      showProductFunnel(0);
+    }
+
+    function showProductFunnel(idx) {
+      const p = DATA.product_funnels[idx];
+      const steps = [
+        ['商详页至购物车', p.pdp_to_cart_pct, p.pdp_to_cart_pct < 50 ? '#C84B31' : '#0F8B8D'],
+        ['购物车至配送', p.cart_to_ship_pct, '#235789'],
+        ['配送至结账', p.ship_to_bill_pct, '#235789'],
+        ['结账至成交', p.bill_to_order_pct, '#0F8B8D'],
+        ['全端商详成单率', p.pdp_to_order_pct, '#D99126'],
+      ];
+      document.getElementById('prodFunnelBars').innerHTML =
+        `<p style="text-align:center;font-size:12.5px;color:#5C6B7E;margin-bottom:14px;">商详页访问量<strong>${p.pdp_sessions.toLocaleString()}次</strong> · 最终订单<strong>${p.orders.toLocaleString()}单</strong></p>` +
+        steps.map(([lbl, v, c]) => `
+          <div class="bar-row">
+            <span>${lbl}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${c};"></div></div>
+            <strong style="color:${c};text-align:right;">${v.toFixed(2)}%</strong>
+          </div>`).join('');
+    }
+
+    function renderLanders(metric, btn) {
+      if (btn) {
+        document.querySelectorAll('#landerMetricPills .pill').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const maxVal = Math.max(...DATA.landers.map(x => x[metric]));
+      document.getElementById('landerBars').innerHTML = DATA.landers.map(l => {
+        const val = l[metric];
+        const w = (val / maxVal) * 100;
+        const col = l.landing_page === '/lander-5' ? '#0F8B8D' : (l.landing_page === '/lander-3' ? '#C84B31' : '#235789');
+        const txt = metric === 'rps_usd' ? `${val.toFixed(2)}美元` : `${val.toFixed(2)}%`;
+        return `
+          <div class="bar-row">
+            <span>${l.landing_page} (${(l.sessions / 10000).toFixed(1)}万次)</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%;background:${col};"></div></div>
+            <strong style="color:${col};text-align:right;">${txt}</strong>
+          </div>`;
+      }).join('');
+      renderLanderSvg();
+    }
+
+    function renderLanderSvg() {
+      const svg = document.getElementById('landerSvg');
+      const rows = DATA.landers;
+      const w = 600, h = 210, pL = 44, pR = 44, pT = 24, pB = 30;
+      const plotW = w - pL - pR, plotH = h - pT - pB;
+      const maxCvr = 12, maxBounce = 70;
+      let html = '';
+      [0, 3, 6, 9, 12].forEach(v => {
+        const y = h - pB - (v / maxCvr) * plotH;
+        html += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${w - pR}" y2="${y.toFixed(1)}" stroke="#E6EEF6" stroke-dasharray="3 3"/>`;
+        html += `<text x="${pL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#5C6B7E">${v}%</text>`;
+      });
+      const step = plotW / rows.length;
+      const barW = Math.min(34, step * 0.45);
+      const bPts = [];
+      rows.forEach((l, i) => {
+        const cx = pL + step * (i + 0.5);
+        const barH = (l.cvr_pct / maxCvr) * plotH;
+        const by = h - pB - barH;
+        const col = l.landing_page === '/lander-5' ? '#0E9F8E' : (l.landing_page === '/lander-3' ? '#DC5B57' : '#2563EB');
+        html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${col}" opacity="0.88"><title>${l.landing_page}: 下单转化率${l.cvr_pct.toFixed(2)}% | 跳出率${l.bounce_rate_pct.toFixed(2)}% | 单次营收${l.rps_usd.toFixed(2)}美元</title></rect>`;
+        html += `<text x="${cx.toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}">${l.cvr_pct.toFixed(2)}%</text>`;
+        html += `<text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#26364D">${l.landing_page}</text>`;
+        const py = h - pB - (l.bounce_rate_pct / maxBounce) * plotH;
+        bPts.push(`${cx.toFixed(1)},${py.toFixed(1)}`);
+      });
+      html += `<polyline fill="none" stroke="#D98A2B" stroke-width="2.2" points="${bPts.join(' ')}"/>`;
+      rows.forEach((l, i) => {
+        const cx = pL + step * (i + 0.5);
+        const py = h - pB - (l.bounce_rate_pct / maxBounce) * plotH;
+        html += `<circle cx="${cx.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="#FFFFFF" stroke="#D98A2B" stroke-width="2"><title>${l.landing_page} 跳出率${l.bounce_rate_pct.toFixed(2)}%</title></circle>`;
+      });
+      html += `<text x="${pL}" y="14" font-size="10.5" font-weight="700" fill="#2563EB">柱体：下单转化率(%)</text>`;
+      html += `<text x="${w - pR}" y="14" text-anchor="end" font-size="10.5" font-weight="700" fill="#D98A2B">折线：跳出率(%)</text>`;
+      svg.innerHTML = html;
+    }
+
+    // 4. 2014 年度盈利敏感性模拟器
+    function setRoiPreset(mode) {
+      const presets = { cons: [2.0, 20, 30, 25], base: [3.5, 35, 50, 40], opt: [5.0, 50, 70, 60] };
+      const [p, m, s, r] = presets[mode];
+      document.getElementById('s_pdp').value = p;
+      document.getElementById('s_mob').value = m;
+      document.getElementById('s_soc').value = s;
+      document.getElementById('s_ref').value = r;
+      calcRoi();
+    }
+
+    function calcRoi() {
+      const pdp = parseFloat(document.getElementById('s_pdp').value);
+      const mob = parseFloat(document.getElementById('s_mob').value);
+      const soc = parseFloat(document.getElementById('s_soc').value);
+      const ref = parseFloat(document.getElementById('s_ref').value);
+      document.getElementById('v_pdp').textContent = `+${pdp.toFixed(1)}个百分点`;
+      document.getElementById('v_mob').textContent = `${mob}%`;
+      document.getElementById('v_soc').textContent = `${soc}%`;
+      document.getElementById('v_ref').textContent = `${ref}%`;
+
+      const v1 = Math.round(pdp * (52746 / 3.5));
+      const v2 = Math.round(mob * (34361 / 35));
+      const v3 = Math.round(soc * (8719 / 50));
+      const v4 = Math.round(ref * (3826 / 40));
+      const total = v1 + v2 + v3 + v4;
+
+      document.getElementById('roiTotal').textContent = `+${total.toLocaleString()}美元`;
+      const items = [
+        ['商详至加购优化', v1, '#0F8B8D'],
+        ['谷歌搜索移动端优化', v2, '#235789'],
+        ['社交预算调配至搜索', v3, '#D99126'],
+        ['生日糖果熊猫退款治理', v4, '#C84B31'],
+      ];
+      document.getElementById('roiBreakdown').innerHTML = items.map(([lbl, val, col]) => `
+        <div class="bar-row">
+          <span>${lbl}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, val / 900).toFixed(1)}%;background:${col};"></div></div>
+          <strong style="color:${col};text-align:right;">+${val.toLocaleString()}美元</strong>
+        </div>`).join('');
+    }
+
+    function showFig(fname, btn) {
+      document.querySelectorAll('#tab4 .pill').forEach(x => x.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      setFigImage(fname);
+    }
+
+    document.getElementById('pdfLink').href = PDF_HREF;
+    document.getElementById('reportLink').href = REPORT_HREF;
+    setFigImage('fig01_abtest_bounce_rate.png');
+    renderQuarterly();
+    renderAttribution();
+    renderProductSelector();
+    renderLanders('cvr_pct');
+    calcRoi();
+  </script>
+</body>
+</html>

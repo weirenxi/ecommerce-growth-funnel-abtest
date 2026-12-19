@@ -1,0 +1,68 @@
+{
+  "products.csv": {
+    "columns": [
+      "product_id",
+      "created_at",
+      "product_name"
+    ],
+    "rows": 4
+  },
+  "website_sessions.csv": {
+    "columns": [
+      "website_session_id",
+      "created_at",
+      "user_id",
+      "is_repeat_session",
+      "utm_source",
+      "utm_campaign",
+      "utm_content",
+      "device_type",
+      "http_referer"
+    ],
+    "rows": 472871
+  },
+  "website_pageviews.csv": {
+    "columns": [
+      "website_pageview_id",
+      "created_at",
+      "website_session_id",
+      "pageview_url"
+    ],
+    "rows": 1188124
+  },
+  "orders.csv": {
+    "columns": [
+      "order_id",
+      "created_at",
+      "website_session_id",
+      "user_id",
+      "primary_product_id",
+      "items_purchased",
+      "price_usd",
+      "cogs_usd"
+    ],
+    "rows": 32313
+  },
+  "order_items.csv": {
+    "columns": [
+      "order_item_id",
+      "created_at",
+      "order_id",
+      "product_id",
+      "is_primary_item",
+      "price_usd",
+      "cogs_usd"
+    ],
+    "rows": 40025
+  },
+  "order_item_refunds.csv": {
+    "columns": [
+      "order_item_refund_id",
+      "created_at",
+      "order_item_id",
+      "order_id",
+      "refund_amount_usd"
+    ],
+    "rows": 1731
+  }
+}
